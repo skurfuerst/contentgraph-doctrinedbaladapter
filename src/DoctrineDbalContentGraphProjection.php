@@ -113,7 +113,7 @@ final class DoctrineDbalContentGraphProjection implements ContentGraphProjection
     public function status(): ProjectionStatus
     {
         try {
-            $this->dbal->connect();
+            $this->dbal->executeQuery('SELECT 1');
         } catch (\Throwable $e) {
             return ProjectionStatus::error(sprintf('Failed to connect to database: %s', $e->getMessage()));
         }
