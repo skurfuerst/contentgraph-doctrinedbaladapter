@@ -12,9 +12,9 @@
     "neos/contentrepositoryregistry-storageclient": "self.version"
   },
   "require": {
-    "neos/contentrepository-core": "self.version",
-    "neos/contentrepository-dbal": "self.version",
-    "doctrine/dbal": "^3.1.4",
+    "neos/contentrepository-core": "^9.0.0",
+    "neos/contentrepository-dbal": "dev-90-dbal-update",
+    "doctrine/dbal": "^4.2.5",
     "doctrine/migrations": "*"
   },
   "autoload": {
