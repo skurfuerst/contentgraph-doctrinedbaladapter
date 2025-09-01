@@ -44,7 +44,7 @@ final readonly class NodeQueryBuilder
     public function buildBasicNodeAggregateQuery(): QueryBuilder
     {
         return $this->createQueryBuilder()
-            ->select('n.*, h.contentstreamid, h.subtreetags, dsp.dimensionspacepoint AS covereddimensionspacepoint')
+            ->addSelectLiteral('n.*, h.contentstreamid, h.subtreetags, dsp.dimensionspacepoint AS covereddimensionspacepoint')
             ->from($this->tableNames->node(), 'n')
             ->innerJoin('n', $this->tableNames->hierarchyRelation(), 'h', 'h.childnodeanchor = n.relationanchorpoint')
             ->innerJoin('h', $this->tableNames->dimensionSpacePoints(), 'dsp', 'dsp.hash = h.dimensionspacepointhash')
@@ -54,7 +54,7 @@ final readonly class NodeQueryBuilder
     public function buildChildNodeAggregateQuery(NodeAggregateId $parentNodeAggregateId, ContentStreamId $contentStreamId): QueryBuilder
     {
         return $this->createQueryBuilder()
-            ->select('cn.*, ch.contentstreamid, ch.subtreetags, cdsp.dimensionspacepoint AS covereddimensionspacepoint')
+            ->addSelectLiteral('cn.*, ch.contentstreamid, ch.subtreetags, cdsp.dimensionspacepoint AS covereddimensionspacepoint')
             ->from($this->tableNames->node(), 'pn')
             ->innerJoin('pn', $this->tableNames->hierarchyRelation(), 'ch', 'ch.parentnodeanchor = pn.relationanchorpoint')
             ->innerJoin('ch', $this->tableNames->dimensionSpacePoints(), 'cdsp', 'cdsp.hash = ch.dimensionspacepointhash')
@@ -87,7 +87,7 @@ final readonly class NodeQueryBuilder
     public function buildBasicNodeQuery(ContentStreamId $contentStreamId, DimensionSpacePoint $dimensionSpacePoint, string $nodeTableAlias = 'n', string $select = 'n.*, h.subtreetags'): QueryBuilder
     {
         return $this->createQueryBuilder()
-            ->select($select)
+            ->addSelectLiteral($select)
             ->from($this->tableNames->node(), $nodeTableAlias)
             ->innerJoin($nodeTableAlias, $this->tableNames->hierarchyRelation(), 'h', 'h.childnodeanchor = ' . $nodeTableAlias . '.relationanchorpoint')
             ->where('h.contentstreamid = :contentStreamId')->setParameter('contentStreamId', $contentStreamId->value)
@@ -97,7 +97,7 @@ final readonly class NodeQueryBuilder
     public function buildBasicChildNodesQuery(NodeAggregateId $parentNodeAggregateId, ContentStreamId $contentStreamId, DimensionSpacePoint $dimensionSpacePoint): QueryBuilder
     {
         return $this->createQueryBuilder()
-            ->select('n.*, h.subtreetags')
+            ->addSelectLiteral('n.*, h.subtreetags')
             ->from($this->tableNames->node(), 'pn')
             ->innerJoin('pn', $this->tableNames->hierarchyRelation(), 'h', 'h.parentnodeanchor = pn.relationanchorpoint')
             ->innerJoin('pn', $this->tableNames->node(), 'n', 'h.childnodeanchor = n.relationanchorpoint')
@@ -109,7 +109,7 @@ final readonly class NodeQueryBuilder
     public function buildBasicParentNodeQuery(NodeAggregateId $childNodeAggregateId, ContentStreamId $contentStreamId, DimensionSpacePoint $dimensionSpacePoint): QueryBuilder
     {
         return $this->createQueryBuilder()
-            ->select('pn.*, ch.subtreetags')
+            ->addSelectLiteral('pn.*, ch.subtreetags')
             ->from($this->tableNames->node(), 'pn')
             ->innerJoin('pn', $this->tableNames->hierarchyRelation(), 'ph', 'ph.parentnodeanchor = pn.relationanchorpoint')
             ->innerJoin('pn', $this->tableNames->node(), 'cn', 'cn.relationanchorpoint = ph.childnodeanchor')
@@ -130,8 +130,8 @@ final readonly class NodeQueryBuilder
             ->andWhere('sh.contentstreamid = :contentStreamId')
             ->andWhere('sh.dimensionspacepointhash = :dimensionSpacePointHash');
 
-        $parentNodeAnchorSubQuery = (clone $sharedSubQuery)->select('sh.parentnodeanchor');
-        $siblingPositionSubQuery = (clone $sharedSubQuery)->select('sh.position');
+        $parentNodeAnchorSubQuery = (clone $sharedSubQuery)->addSelectLiteral('sh.parentnodeanchor');
+        $siblingPositionSubQuery = (clone $sharedSubQuery)->addSelectLiteral('sh.position');
 
         return $this->buildBasicNodeQuery($contentStreamId, $dimensionSpacePoint)
             ->andWhere('h.parentnodeanchor = (' . $parentNodeAnchorSubQuery->getSQL() . ')')
@@ -143,7 +143,7 @@ final readonly class NodeQueryBuilder
     public function buildBasicNodesCteQuery(NodeAggregateId $entryNodeAggregateId, ContentStreamId $contentStreamId, DimensionSpacePoint $dimensionSpacePoint, string $cteName = 'ancestry', string $cteAlias = 'pn'): QueryBuilder
     {
         return $this->createQueryBuilder()
-            ->select('*')
+            ->addSelectLiteral('*')
             ->from($cteName, $cteAlias)
             ->setParameter('contentStreamId', $contentStreamId->value)
             ->setParameter('dimensionSpacePointHash', $dimensionSpacePoint->hash)
@@ -258,7 +258,7 @@ final readonly class NodeQueryBuilder
     public function buildFindUsedNodeTypeNamesQuery(): QueryBuilder
     {
         return $this->createQueryBuilder()
-            ->select('DISTINCT nodetypename')
+            ->addSelectLiteral('DISTINCT nodetypename')
             ->from($this->tableNames->node());
     }
 

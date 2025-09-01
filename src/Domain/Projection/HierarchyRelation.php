@@ -45,7 +45,7 @@ final readonly class HierarchyRelation
         $dimensionSpacePoints = new DimensionSpacePointsRepository($databaseConnection, $tableNames);
         $dimensionSpacePoints->insertDimensionSpacePoint($this->dimensionSpacePoint);
         try {
-            $subtreeTagsJson = json_encode($this->subtreeTags, JSON_THROW_ON_ERROR | JSON_FORCE_OBJECT);
+            $subtreeTagsJson = $this->subtreeTags->jsonSerialize();
         } catch (\JsonException $e) {
             throw new \RuntimeException(sprintf('Failed to JSON-encode Subtree Tags: %s', $e->getMessage()), 1716484752, $e);
         }
